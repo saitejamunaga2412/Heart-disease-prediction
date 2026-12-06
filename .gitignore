@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+db.sqlite3
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+backups/
+
+# User uploaded media
+/accounts/media/
+
+# Private database screenshots
+/screenshots/User database.png
+/screenshots/predictions database.png
+/screenshots/user_profile_database.png

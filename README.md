@@ -112,107 +112,7 @@ The **Heart Disease Prediction System** integrates a `scikit-learn` machine lear
 
 ---
 
-## 📂 Project Structure
 
-```text
-Heart-disease-prediction/
-├── accounts/
-│   ├── migrations/
-│   │   └── 0001_initial.py
-│   ├── static/
-│   │   ├── css/
-│   │   ├── fonts/
-│   │   ├── images/
-│   │   ├── js/
-│   │   └── video/
-│   ├── templates/
-│   │   └── accounts/
-│   │       ├── about.html
-│   │       ├── login.html
-│   │       ├── profileview.html
-│   │       └── register.html
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── tests.py
-│   ├── urls.py
-│   └── views.py
-├── heart_disease_prediction/
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── predict_risk/
-│   ├── machine_learning_models/
-│   │   ├── HealthData.csv
-│   │   ├── Log_ROC.png
-│   │   ├── README.md
-│   │   ├── decision_tree.py
-│   │   ├── logistic_regression.py
-│   │   ├── naive_bayes.py
-│   │   ├── newdata.csv
-│   │   ├── svc.py
-│   │   └── train_models.py
-│   ├── migrations/
-│   │   ├── 0001_initial.py
-│   │   ├── 0002_auto_20190228_2016.py
-│   │   └── 0003_auto_20190228_2026.py
-│   ├── notebooks/
-│   │   └── logistic_jupyter.ipynb
-│   ├── production/
-│   │   ├── LinearSVC.pkl                  # Legacy unused artifact
-│   │   ├── Logistic_regression_model.pkl
-│   │   ├── decision_tree_model.pkl
-│   │   ├── naive_bayes_model.pkl
-│   │   ├── standard_scalar.pkl
-│   │   └── svc_model.pkl
-│   ├── templates/
-│   │   └── predict.html
-│   ├── admin.py
-│   ├── apps.py
-│   ├── data_provider.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── tests.py
-│   ├── urls.py
-│   └── views.py
-├── screenshots/
-│   ├── About us.png
-│   ├── Cleverland_dataset.JPG
-│   ├── Login.png
-│   ├── Signup.png
-│   ├── django-admin-login.png
-│   ├── django_admin_dashboard.png
-│   ├── predict_page.png
-│   ├── prediction_page_filled.png
-│   └── prediction_result.png
-├── .env.example
-├── .gitattributes
-├── .gitignore
-├── README.md
-├── SETUP_GUIDE.md
-├── TESTING_REPORT.md
-├── dotfile.dot
-├── manage.py
-└── requirements.txt
-```
-
----
-
-## 🧠 Machine Learning Algorithms
-
-All four active classifiers are trained on [`HealthData.csv`](predict_risk/machine_learning_models/HealthData.csv) (**303** total instances, **13** clinical input features, binary target `num`: `164` class `0` and `139` class `1`) using a stratified **75% / 25%** train/test split (`random_state=0`, **227** training samples and **76** test samples) and evaluated with `accuracy_score` and `classification_report` in [`train_models.py`](predict_risk/machine_learning_models/train_models.py):
-
-| Algorithm | Scikit-Learn Model Class | Test Accuracy (76 samples) | Saved Model Artifact |
-| --- | --- | --- | --- |
-| **Support Vector Classifier** | `SVC(kernel='rbf', random_state=0)` | `84.21%` (`0.8421`) | [`predict_risk/production/svc_model.pkl`](predict_risk/production/svc_model.pkl) |
-| **Logistic Regression** | `LogisticRegression(random_state=0, max_iter=1000)` | `84.21%` (`0.8421`) | [`predict_risk/production/Logistic_regression_model.pkl`](predict_risk/production/Logistic_regression_model.pkl) |
-| **Gaussian Naive Bayes** | `GaussianNB()` | `90.79%` (`0.9079`) | [`predict_risk/production/naive_bayes_model.pkl`](predict_risk/production/naive_bayes_model.pkl) |
-| **Decision Tree** | `DecisionTreeClassifier(criterion='entropy', random_state=0)` | `71.05%` (`0.7105`) | [`predict_risk/production/decision_tree_model.pkl`](predict_risk/production/decision_tree_model.pkl) |
-
-> **Note:** Test accuracy figures match [`TESTING_REPORT.md`](TESTING_REPORT.md). These results reflect a single stratified 75/25 train-test split (`76` test samples) on `303` records and are **not** proof of clinical reliability. The fitted feature scaler is saved alongside the models at [`predict_risk/production/standard_scalar.pkl`](predict_risk/production/standard_scalar.pkl).
-
----
 
 ## 🔄 Complete Project Workflow
 
@@ -380,11 +280,6 @@ Run all 8 automated tests across [`accounts/tests.py`](accounts/tests.py) (3 tes
 python manage.py test accounts predict_risk -v 2
 ```
 
-The suite verifies:
-- Public routes (`/`, `/about/`, `/accounts/register/`, `/admin/login/`) render HTTP `200`.
-- Registration, invalid login rejection, valid login with session `user_id`, profile viewing, logout + session flush, and login-protected redirects.
-- Loading of `standard_scalar.pkl` and all four 13-feature classifiers, plus `FileNotFoundError` handling for missing artifacts.
-- End-to-end prediction GET/POST submissions (low-risk and high-risk clinical payloads), majority voting, SQLite persistence in `Predictions`, profile history display, and rejection of missing or out-of-range form inputs.
 
 ### Manual Verification Flow
 
@@ -395,39 +290,6 @@ The suite verifies:
 
 ---
 
-## 📊 Prediction Logic
-
-In [`predict_risk/views.py`](predict_risk/views.py), the prediction workflow executes as follows:
-
-1. **Feature Ordering (`FEATURE_FIELD_ORDER`):**
-   `['age', 'sex', 'cp', 'resting_bp', 'serum_cholesterol', 'fasting_blood_sugar', 'resting_ecg', 'max_heart_rate', 'exercise_induced_angina', 'st_depression', 'st_slope', 'number_of_vessels', 'thallium_scan_results']`
-2. **Standardization:**
-   `scaled_features = standard_scalar.transform(features)`
-3. **Independent Classification:**
-   Each model outputs `'0'` (no risk) or `'1'` (risk).
-4. **Majority-Vote Aggregation (`count >= 2`):**
-
-| Votes for `'1'` (out of 4 models) | `result` | Saved `Predictions.num` | Rendered Banner |
-| --- | --- | --- | --- |
-| `0` or `1` | `False` | `0` | `You do not have a risk of heart disease` |
-| `2`, `3`, or `4` | `True` | `1` | `You have a risk of heart disease` |
-
-Each individual algorithm row in [`predict.html`](predict_risk/templates/predict.html) is styled dynamically with `table-success` when its prediction is `'0'` or `table-danger` when `'1'`.
-
----
-
-## 🔧 Troubleshooting
-
-| Issue | Cause | Solution |
-| --- | --- | --- |
-| `Activate.ps1 cannot be loaded because running scripts is disabled` | Windows PowerShell execution policy restriction | Run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` and re-activate `.venv`. |
-| `FileNotFoundError: Required machine learning artifact not found` | Missing `.pkl` file in `predict_risk/production/` | Run `python predict_risk/machine_learning_models/train_models.py` to regenerate all five `.pkl` files. |
-| `ModuleNotFoundError` / `UnpicklingError` loading `.pkl` files | Legacy `scikit-learn` (`0.18.1`/`0.20.1`) pickle artifacts | Ensure `scikit-learn==1.9.1` is installed (`pip install -r requirements.txt`) and re-run `train_models.py`. |
-| Form rejects submission with `Please correct the errors below` | Missing fields or out-of-range clinical values | Enter values within allowed bounds (`age`: `1–120`, `resting_bp`: `1–350`, `serum_cholesterol`: `1–1000`, `max_heart_rate`: `1–250`, `st_depression`: `0–15`). |
-| `no such table` or database errors | Migrations not applied to `db.sqlite3` | Run `python manage.py migrate` from the project root directory. |
-| Static CSS/images fail to load locally | Running with `DEBUG=False` without static collection, or wrong working directory | Run `python manage.py runserver` from the directory containing `manage.py` with `DJANGO_DEBUG=True`. |
-
----
 
 ## ⚠️ Medical Disclaimer
 
@@ -445,16 +307,6 @@ Each individual algorithm row in [`predict.html`](predict_risk/templates/predict
 - Display model probability/confidence scores (`predict_proba`) alongside binary `0`/`1` predictions.
 - Add cross-validation and hyperparameter tuning across larger, more diverse cardiovascular datasets.
 - Configure `STATIC_ROOT` and production-grade static serving (e.g., WhiteNoise) for non-debug deployment.
-- Expand [`predict.html`](predict_risk/templates/predict.html) and [`profileview.html`](accounts/templates/accounts/profileview.html) to show all 13 submitted clinical values in the saved prediction history cards.
-
----
-
-## 📄 Documentation
-
-- [`SETUP_GUIDE.md`](SETUP_GUIDE.md) — Detailed Windows PowerShell setup and execution guide
-- [`TESTING_REPORT.md`](TESTING_REPORT.md) — Dependency verification, model retraining metrics, and automated test results
-- [`predict_risk/machine_learning_models/README.md`](predict_risk/machine_learning_models/README.md) — UCI Cleveland dataset feature descriptions and ML exploration notes
-- [`requirements.txt`](requirements.txt) — Pinned Python package versions
 
 ---
 
